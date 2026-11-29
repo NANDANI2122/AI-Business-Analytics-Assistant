@@ -1,0 +1,69 @@
+# Dataset config — Rossmann Store Sales (German drugstore chain, known drivers)
+name: rossmann
+title: Rossmann drugstores
+description: Daily sales of 1,115 Rossmann stores, Jan 2013 – Jul 2015. Open days only. Includes promotions and holidays.
+currency: "€"
+number_style: western
+tables:
+  sales: rossmann_sales.parquet
+  stores: rossmann_stores.parquet
+view: |
+  SELECT s.*, st.store_type, st.assortment, st.competition_distance
+  FROM sales s LEFT JOIN stores st ON st.store = s.store
+time_column: date
+default_metric: sales
+
+metrics:
+  sales:
+    sql: SUM(sales)
+    label: Sales
+    format: currency
+    synonyms: [sales, revenue, turnover, bikri]
+  customers:
+    sql: SUM(customers)
+    label: Customer visits
+    format: int
+    synonyms: [customers, visits, footfall, customer visits]
+  avg_daily_sales:
+    sql: AVG(sales)
+    label: Average sales per store-day
+    format: currency
+    additive: false
+    synonyms: [average daily sales, average sales, sales per day, per store per day]
+  sales_per_customer:
+    sql: SUM(sales) / NULLIF(SUM(customers), 0)
+    label: Sales per customer
+    format: currency
+    additive: false
+    synonyms: [sales per customer, basket, spend per customer, average spend]
+  store_days:
+    sql: COUNT(*)
+    label: Open store-days
+    format: int
+    synonyms: [open days, store days]
+
+dimensions:
+  store_type:     {column: store_type, label: Store type, synonyms: [store type, store types, type of store]}
+  assortment:     {column: assortment, label: Assortment, synonyms: [assortment, range]}
+  promo:          {column: promo, label: Promotion, synonyms: [promo, promotion, promotions]}
+  state_holiday:  {column: state_holiday, label: State holiday, synonyms: [holiday, state holiday, public holiday]}
+  school_holiday: {column: school_holiday, label: School holiday, synonyms: [school holiday, school holidays]}
+  day_name:       {column: day_name, label: Weekday, synonyms: [day of week, weekday, day, days]}
+  store:          {column: store, label: Store, synonyms: [store, stores, shop, shops]}
+
+drivers:
+  competition_distance: {column: competition_distance, label: Distance to nearest competitor (m),
+                         bands: [0, 500, 2000, 5000, 20000, 1000000],
+                         band_labels: ["Under 500 m", "0.5–2 km", "2–5 km", "5–20 km", "Over 20 km"]}
+# Events that may explain a change ("context"): share of days with each flag.
+context_flags:
+  promo:          {column: promo, value: Promo, label: promotion days}
+  school_holiday: {column: school_holiday, value: School holiday, label: school-holiday days}
+  state_holiday:  {column: state_holiday, value: None, label: non-holiday days}
+what_if:
+  promo_lift: {flag: promo, on_value: Promo, off_value: No promo, metric: sales}
+unavailable: [profit, margin, cost, satisfaction, rating, review, product, category, price, discount]
+dashboard:
+  kpis: [sales, customers, avg_daily_sales, sales_per_customer]
+  breakdowns: [store_type, promo, day_name]
+  top: store

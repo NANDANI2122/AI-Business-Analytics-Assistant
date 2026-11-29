@@ -1,0 +1,64 @@
+# Dataset config — UCI Online Retail II (UK gift-ware shop, real and messy)
+name: online_retail
+title: Online Retail II (UK gift shop)
+description: Real invoice lines from a UK online gift-ware shop, Dec 2009 – Dec 2011. Net revenue = sales minus cancelled/returned invoices.
+currency: "£"
+number_style: western
+tables:
+  lines: online_retail.parquet
+view: SELECT * FROM lines
+time_column: invoice_date
+default_metric: revenue
+
+metrics:
+  revenue:
+    sql: SUM(revenue)
+    label: Net revenue
+    format: currency
+    synonyms: [revenue, sales, turnover, income, net revenue, bikri, kamai]
+  gross_sales:
+    sql: SUM(revenue) FILTER (WHERE NOT is_cancellation)
+    label: Gross sales (before returns)
+    format: currency
+    synonyms: [gross sales, gross revenue, sales before returns]
+  orders:
+    sql: COUNT(DISTINCT invoice) FILTER (WHERE NOT is_cancellation)
+    label: Orders
+    format: int
+    additive: false
+    synonyms: [orders, invoices, number of orders, how many orders]
+  units:
+    sql: SUM(quantity) FILTER (WHERE NOT is_cancellation)
+    label: Units sold
+    format: int
+    synonyms: [units, quantity, items sold, pieces]
+  customers:
+    sql: COUNT(DISTINCT customer_id) FILTER (WHERE NOT is_cancellation)
+    label: Customers
+    format: int
+    additive: false
+    synonyms: [customers, buyers, customer count]
+  returns:
+    sql: -SUM(revenue) FILTER (WHERE is_cancellation)
+    label: Returns value
+    format: currency
+    synonyms: [returns, returned, cancellations, cancelled, refunds]
+  aov:
+    sql: SUM(revenue) FILTER (WHERE NOT is_cancellation) / NULLIF(COUNT(DISTINCT invoice) FILTER (WHERE NOT is_cancellation), 0)
+    label: Average order value
+    format: currency
+    additive: false
+    synonyms: [average order value, aov, basket size, average order]
+
+dimensions:
+  country: {column: country, label: Country, synonyms: [country, countries, market, markets]}
+  product: {column: description, label: Product, synonyms: [product, products, item, items]}
+  customer: {column: customer_id, label: Customer ID, synonyms: [customer, customers id, which customer, top customers]}
+
+drivers: {}
+what_if: {}
+unavailable: [profit, margin, cost, satisfaction, rating, review, region, category, segment, discount, inventory]
+dashboard:
+  kpis: [revenue, orders, customers, returns]
+  breakdowns: [country]
+  top: product

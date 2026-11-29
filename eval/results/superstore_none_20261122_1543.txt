@@ -1,0 +1,8 @@
+
+Dataset superstore · planner none · runs 2
+Accuracy: 100.0% (42/42)
+Hallucinated-number rate: 0.00% (0/236 numbers)
+Repeatability: 100% of questions gave the same answer every run
+Median time per question: 0.04s
+By type: {'Ambiguous': '100%', 'Comparison': '100%', 'Not in data': '100%', 'Ranking': '100%', 'Simple total': '100%', 'Trend': '100%', 'What if': '100%', 'Why': '100%'}
+Saved eval/results/superstore_none_20261122_1543.csv

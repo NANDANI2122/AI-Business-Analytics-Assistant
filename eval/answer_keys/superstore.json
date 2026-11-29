@@ -1,0 +1,304 @@
+[
+  {
+    "id": "Q01",
+    "question": "What were total sales in 2017?",
+    "type": "Simple total",
+    "expected_value": 733215.2552,
+    "tolerance": 0.005,
+    "tolerance_type": "rel",
+    "expected_label": null,
+    "expected_behavior": "answer",
+    "must_mention": [],
+    "note": "",
+    "manual_value": null
+  },
+  {
+    "id": "Q02",
+    "question": "What was the total profit in 2015?",
+    "type": "Simple total",
+    "expected_value": 61618.6037,
+    "tolerance": 0.005,
+    "tolerance_type": "rel",
+    "expected_label": null,
+    "expected_behavior": "answer",
+    "must_mention": [],
+    "note": "",
+    "manual_value": null
+  },
+  {
+    "id": "Q03",
+    "question": "How many orders were placed in 2016?",
+    "type": "Simple total",
+    "expected_value": 1315,
+    "tolerance": 0,
+    "tolerance_type": "abs",
+    "expected_label": null,
+    "expected_behavior": "answer",
+    "must_mention": [],
+    "note": "Trap: 2587 rows, but distinct orders is the answer",
+    "manual_value": null
+  },
+  {
+    "id": "Q04",
+    "question": "How many units of Furniture were sold in the West region in 2017?",
+    "type": "Simple total",
+    "expected_value": 862,
+    "tolerance": 0,
+    "tolerance_type": "abs",
+    "expected_label": null,
+    "expected_behavior": "answer",
+    "must_mention": [],
+    "note": "",
+    "manual_value": null
+  },
+  {
+    "id": "Q05",
+    "question": "What is the average discount on Technology products?",
+    "type": "Simple total",
+    "expected_value": 0.1323226854358419,
+    "tolerance": 0.001,
+    "tolerance_type": "abs",
+    "expected_label": null,
+    "expected_behavior": "answer",
+    "must_mention": [],
+    "note": "",
+    "manual_value": null
+  },
+  {
+    "id": "Q06",
+    "question": "Which region made the most profit in 2017, and how much?",
+    "type": "Comparison",
+    "expected_value": 43808.9561,
+    "tolerance": 0.005,
+    "tolerance_type": "rel",
+    "expected_label": "West",
+    "expected_behavior": "answer",
+    "must_mention": [],
+    "note": "",
+    "manual_value": null
+  },
+  {
+    "id": "Q07",
+    "question": "Which customer segment brought in the most sales overall?",
+    "type": "Comparison",
+    "expected_value": 1161401.345,
+    "tolerance": 0.005,
+    "tolerance_type": "rel",
+    "expected_label": "Consumer",
+    "expected_behavior": "answer",
+    "must_mention": [],
+    "note": "",
+    "manual_value": null
+  },
+  {
+    "id": "Q08",
+    "question": "By what percentage did sales grow from 2016 to 2017?",
+    "type": "Comparison",
+    "expected_value": 20.35596153533705,
+    "tolerance": 0.1,
+    "tolerance_type": "abs",
+    "expected_label": null,
+    "expected_behavior": "answer",
+    "must_mention": [],
+    "note": "value in percent",
+    "manual_value": null
+  },
+  {
+    "id": "Q09",
+    "question": "Which shipping mode is used for the most orders?",
+    "type": "Comparison",
+    "expected_value": 2994,
+    "tolerance": 0,
+    "tolerance_type": "abs",
+    "expected_label": "Standard Class",
+    "expected_behavior": "answer",
+    "must_mention": [],
+    "note": "",
+    "manual_value": null
+  },
+  {
+    "id": "Q10",
+    "question": "How did monthly sales change during 2017? Which month was highest and which was lowest?",
+    "type": "Trend",
+    "expected_value": 118447.825,
+    "tolerance": 0.005,
+    "tolerance_type": "rel",
+    "expected_label": "Nov 2017",
+    "expected_behavior": "answer",
+    "must_mention": [
+      "Feb 2017"
+    ],
+    "note": "",
+    "manual_value": null
+  },
+  {
+    "id": "Q11",
+    "question": "Which quarter has the highest sales in each year?",
+    "type": "Trend",
+    "expected_value": null,
+    "tolerance": 0.005,
+    "tolerance_type": "rel",
+    "expected_label": "Q4, Q4, Q4, Q4",
+    "expected_behavior": "answer",
+    "must_mention": [
+      "2014: Q4",
+      "2015: Q4",
+      "2016: Q4",
+      "2017: Q4"
+    ],
+    "note": "",
+    "manual_value": null
+  },
+  {
+    "id": "Q12",
+    "question": "How has yearly profit changed from 2014 to 2017?",
+    "type": "Trend",
+    "expected_value": 93439.2696,
+    "tolerance": 0.005,
+    "tolerance_type": "rel",
+    "expected_label": "2017",
+    "expected_behavior": "answer",
+    "must_mention": [
+      "49,544",
+      "61,619",
+      "81,795",
+      "93,439"
+    ],
+    "note": "",
+    "manual_value": null
+  },
+  {
+    "id": "Q13",
+    "question": "Which 5 sub-categories made the most profit overall?",
+    "type": "Ranking",
+    "expected_value": 55617.8249,
+    "tolerance": 0.005,
+    "tolerance_type": "rel",
+    "expected_label": "Copiers",
+    "expected_behavior": "answer",
+    "must_mention": [
+      "Copiers",
+      "Phones",
+      "Accessories",
+      "Paper",
+      "Binders"
+    ],
+    "note": "",
+    "manual_value": null
+  },
+  {
+    "id": "Q14",
+    "question": "Which 3 states lost the most money overall?",
+    "type": "Ranking",
+    "expected_value": -25729.3563,
+    "tolerance": 0.005,
+    "tolerance_type": "rel",
+    "expected_label": "Texas",
+    "expected_behavior": "answer",
+    "must_mention": [
+      "Texas",
+      "Ohio",
+      "Pennsylvania"
+    ],
+    "note": "",
+    "manual_value": null
+  },
+  {
+    "id": "Q15",
+    "question": "Why is Furniture's profit so low compared with its sales?",
+    "type": "Why",
+    "expected_value": 0.024866951334588872,
+    "tolerance": 0.001,
+    "tolerance_type": "abs",
+    "expected_label": null,
+    "expected_behavior": "answer",
+    "must_mention": [
+      "Bookcases",
+      "Tables"
+    ],
+    "note": "value = Furniture margin; must name the loss-making sub-categories",
+    "manual_value": null
+  },
+  {
+    "id": "Q16",
+    "question": "Why did profit fall in April 2017 compared with March 2017?",
+    "type": "Why",
+    "expected_value": -13818.6015,
+    "tolerance": 0.005,
+    "tolerance_type": "rel",
+    "expected_label": null,
+    "expected_behavior": "answer",
+    "must_mention": [
+      "Technology"
+    ],
+    "note": "value = change in profit; must name the main contributing category",
+    "manual_value": null
+  },
+  {
+    "id": "Q17",
+    "question": "How do discounts affect profit? Why do some orders lose money?",
+    "type": "Why",
+    "expected_value": null,
+    "tolerance": 0.005,
+    "tolerance_type": "rel",
+    "expected_label": "21\u201340%",
+    "expected_behavior": "answer",
+    "must_mention": [
+      "21\u201340%"
+    ],
+    "note": "band where total profit turns negative",
+    "manual_value": null
+  },
+  {
+    "id": "Q18",
+    "question": "What would 2017 profit have been if no discount had been above 20%?",
+    "type": "What if",
+    "expected_value": 164980.63490000003,
+    "tolerance": 0.005,
+    "tolerance_type": "rel",
+    "expected_label": null,
+    "expected_behavior": "answer",
+    "must_mention": [],
+    "note": "same quantities, same cost",
+    "manual_value": null
+  },
+  {
+    "id": "Q19",
+    "question": "What are our best products?",
+    "type": "Ambiguous",
+    "expected_value": null,
+    "tolerance": 0.005,
+    "tolerance_type": "rel",
+    "expected_label": null,
+    "expected_behavior": "clarify",
+    "must_mention": [],
+    "note": "",
+    "manual_value": null
+  },
+  {
+    "id": "Q20",
+    "question": "How did we do recently?",
+    "type": "Ambiguous",
+    "expected_value": null,
+    "tolerance": 0.005,
+    "tolerance_type": "rel",
+    "expected_label": null,
+    "expected_behavior": "clarify",
+    "must_mention": [],
+    "note": "",
+    "manual_value": null
+  },
+  {
+    "id": "Q21",
+    "question": "What is the customer satisfaction score?",
+    "type": "Not in data",
+    "expected_value": null,
+    "tolerance": 0.005,
+    "tolerance_type": "rel",
+    "expected_label": null,
+    "expected_behavior": "refuse",
+    "must_mention": [],
+    "note": "extra: the data has no satisfaction column; the assistant must not invent one",
+    "manual_value": null
+  }
+]

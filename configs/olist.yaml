@@ -1,0 +1,95 @@
+# Dataset config — Olist Brazilian E-Commerce (7 linked tables joined here)
+name: olist
+title: Olist Brazilian marketplace
+description: Delivered orders from a Brazilian online marketplace, 2016–2018. One row per order item, joined to orders, products, customers, sellers, reviews and payments.
+currency: "R$"
+number_style: western
+tables:
+  items: olist_items.parquet
+  orders: olist_orders.parquet
+  products: olist_products.parquet
+  customers: olist_customers.parquet
+  sellers: olist_sellers.parquet
+  reviews: olist_reviews.parquet
+  payments: olist_payments.parquet
+# Joins live here, written once and tested — the LLM never invents joins.
+view: |
+  SELECT i.order_id, i.order_item_id, i.product_id, i.seller_id, i.price, i.freight_value,
+         o.order_purchase_timestamp AS purchase_date, o.delivery_days,
+         CASE WHEN o.late THEN 'Late' ELSE 'On time' END AS delivery_status,
+         COALESCE(p.category, 'unknown') AS category,
+         c.customer_unique_id, c.customer_state, s.seller_state,
+         r.review_score, pay.payment_type,
+         (i.order_item_id = 1) AS first_item
+  FROM items i
+  JOIN orders o ON o.order_id = i.order_id
+  LEFT JOIN products p ON p.product_id = i.product_id
+  LEFT JOIN customers c ON c.customer_id = o.customer_id
+  LEFT JOIN sellers s ON s.seller_id = i.seller_id
+  LEFT JOIN reviews r ON r.order_id = i.order_id
+  LEFT JOIN payments pay ON pay.order_id = i.order_id
+time_column: purchase_date
+default_metric: revenue
+
+metrics:
+  revenue:
+    sql: SUM(price)
+    label: Revenue (item price)
+    format: currency
+    synonyms: [revenue, sales, gmv, turnover, bikri]
+  orders:
+    sql: COUNT(DISTINCT order_id)
+    label: Orders
+    format: int
+    additive: false
+    synonyms: [orders, number of orders, how many orders]
+  freight:
+    sql: SUM(freight_value)
+    label: Freight
+    format: currency
+    synonyms: [freight, shipping cost, delivery cost]
+  avg_review:
+    sql: AVG(review_score) FILTER (WHERE first_item)
+    label: Average review score
+    format: decimal
+    additive: false
+    higher_is_better: true
+    synonyms: [review score, reviews, rating, ratings, satisfaction, customer satisfaction, stars]
+  avg_delivery_days:
+    sql: AVG(delivery_days) FILTER (WHERE first_item)
+    label: Average delivery time (days)
+    format: decimal
+    additive: false
+    higher_is_better: false
+    synonyms: [delivery time, delivery days, shipping time, how long delivery]
+  late_rate:
+    sql: AVG(CASE WHEN delivery_status = 'Late' THEN 1.0 ELSE 0 END) FILTER (WHERE first_item)
+    label: Late delivery rate
+    format: percent
+    additive: false
+    higher_is_better: false
+    synonyms: [late deliveries, late rate, late delivery, delayed]
+  customers:
+    sql: COUNT(DISTINCT customer_unique_id)
+    label: Customers
+    format: int
+    additive: false
+    synonyms: [customers, buyers]
+
+dimensions:
+  category:        {column: category, label: Product category, synonyms: [category, categories, product category]}
+  customer_state:  {column: customer_state, label: Customer state, synonyms: [state, states, customer state, region]}
+  seller_state:    {column: seller_state, label: Seller state, synonyms: [seller state, seller states]}
+  delivery_status: {column: delivery_status, label: Delivery status, synonyms: [late, on time, delivery status]}
+  payment_type:    {column: payment_type, label: Payment type, synonyms: [payment, payment type, payment method]}
+  review_score:    {column: review_score, label: Review score, synonyms: [review score group, star rating]}
+
+drivers:
+  delivery_days: {column: delivery_days, label: Delivery time, bands: [0, 7, 14, 21, 30, 400],
+                  band_labels: ["Under 1 week", "1–2 weeks", "2–3 weeks", "3–4 weeks", "Over 4 weeks"]}
+what_if: {}
+unavailable: [profit, margin, cost, discount, inventory, stock, marketing]
+dashboard:
+  kpis: [revenue, orders, avg_review, late_rate]
+  breakdowns: [customer_state, delivery_status]
+  top: category

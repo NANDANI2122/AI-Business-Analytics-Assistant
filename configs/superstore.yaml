@@ -1,0 +1,80 @@
+# Dataset config — Sample Superstore (clean baseline)
+# One fixed definition of every metric, so "sales" always means the same thing.
+name: superstore
+title: Sample Superstore
+description: Fictional US retailer of furniture, office supplies and technology. One row per order line.
+currency: "$"
+number_style: western
+tables:
+  orders: superstore.parquet
+view: SELECT * FROM orders
+time_column: order_date
+default_metric: sales
+
+metrics:
+  sales:
+    sql: SUM(sales)
+    label: Sales
+    format: currency
+    synonyms: [sales, revenue, turnover, income, bikri, becha, kamai]
+  profit:
+    sql: SUM(profit)
+    label: Profit
+    format: currency
+    synonyms: [profit, profits, earnings, munafa, fayda, money, lost money, loss, losses, lose money]
+  orders:
+    sql: COUNT(DISTINCT order_id)
+    label: Orders
+    format: int
+    additive: false
+    synonyms: [orders, order count, number of orders, how many orders]
+  units:
+    sql: SUM(quantity)
+    label: Units sold
+    format: int
+    synonyms: [units, quantity, items sold, pieces]
+  avg_discount:
+    sql: AVG(discount)
+    label: Average discount
+    format: percent
+    additive: false
+    synonyms: [average discount, avg discount, discount]
+  margin:
+    sql: SUM(profit) / NULLIF(SUM(sales), 0)
+    label: Profit margin
+    format: percent
+    additive: false
+    synonyms: [margin, profit margin, profitability]
+  customers:
+    sql: COUNT(DISTINCT customer_id)
+    label: Customers
+    format: int
+    additive: false
+    synonyms: [customers, customer count, buyers]
+
+dimensions:
+  region:      {column: region, label: Region, synonyms: [region, regions, area, zone]}
+  segment:     {column: segment, label: Customer segment, synonyms: [segment, segments, customer segment, customer type]}
+  category:    {column: category, label: Category, synonyms: [category, categories]}
+  sub_category: {column: sub_category, label: Sub-category, synonyms: [sub-category, sub-categories, subcategory, subcategories, sub category]}
+  ship_mode:   {column: ship_mode, label: Shipping mode, synonyms: [shipping mode, ship mode, shipping, delivery mode]}
+  state:       {column: state, label: State, synonyms: [state, states]}
+  city:        {column: city, label: City, synonyms: [city, cities]}
+  product:     {column: product_name, label: Product, synonyms: [product, products, item, items]}
+  customer:    {column: customer_name, label: Customer, synonyms: [customer name, top customers, which customer, which customers]}
+
+# Numeric columns that can drive a metric; banded in "why" analysis.
+drivers:
+  # Bands match the manual answer key: 0%, 1–20%, 21–40%, over 40% (upper edge inclusive)
+  discount: {column: discount, label: Discount, bands: [0, 0.000001, 0.200001, 0.400001, 1.01],
+             band_labels: ["0%", "1–20%", "21–40%", "Over 40%"]}
+
+what_if:
+  discount_cap: {discount: discount, sales: sales, profit: profit}
+
+# Things a user might ask that this data cannot answer. The assistant says so instead of guessing.
+unavailable: [satisfaction, rating, review, returns, refund, inventory, stock level, marketing, advertising, employee, salary, website traffic, cost price]
+dashboard:
+  kpis: [sales, profit, orders, margin]
+  breakdowns: [region, category, segment]
+  top: sub_category

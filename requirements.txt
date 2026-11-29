@@ -1,0 +1,14 @@
+# Python 3.11+
+pandas>=2.2
+pyarrow>=15
+openpyxl>=3.1
+duckdb>=1.1
+pyyaml>=6
+pydantic>=2.6
+requests>=2.31
+streamlit>=1.40
+plotly>=5.20
+numpy>=1.26
+reportlab>=4.0
+matplotlib>=3.8
+pytest>=8
