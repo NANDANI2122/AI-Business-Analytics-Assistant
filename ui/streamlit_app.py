@@ -4,6 +4,7 @@ Run:  streamlit run ui/streamlit_app.py
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import sys
 from pathlib import Path
@@ -109,7 +110,7 @@ def _is_money(chart, cfg) -> bool:
 def render_answer(i: int, q: str, r, cfg: DatasetConfig, ds: Dataset):
     with st.chat_message("user"):
         st.markdown(q)
-    with st.chat_message("assistant", avatar="📊"):
+    with st.chat_message("assistant"):
         if r.status in ("clarify", "unavailable"):
             st.markdown(f"<div class='answer'>{_md(r.headline)}</div>", unsafe_allow_html=True)
             if r.options:
@@ -205,27 +206,41 @@ def sidebar() -> tuple[Dataset | None, str]:
         st.session_state.history = []
         st.session_state.plans = []
         st.session_state.saved = []
+        st.session_state.pop("pending", None)
     ds = None
     if choice == "__upload__":
         ds = upload_flow()
     else:
         ds = open_builtin(choice)
+        st.session_state["_current_dataset_id"] = f"builtin:{choice}"
+
+    if ds is not None:
+        dataset_id = st.session_state.pop("_current_dataset_id", f"builtin:{choice}")
+        st.session_state["_active_dataset_id"] = dataset_id
+        if st.session_state.get("_chat_dataset_id") != dataset_id:
+            st.session_state["_chat_dataset_id"] = dataset_id
+            st.session_state.history = []
+            st.session_state.plans = []
+            st.session_state.saved = []
+            st.session_state.pop("pending", None)
 
     st.sidebar.divider()
     st.sidebar.markdown("**Language model**")
-    provs = ["none", "gemini", "groq", "openai", "anthropic", "ollama"]
-    names = {"none": "Offline (rule-based, no LLM)", "gemini": "Google Gemini (free tier)", "groq": "Groq (free tier)",
-             "openai": "OpenAI", "anthropic": "Anthropic Claude", "ollama": "Ollama (local model)"}
+    provs = ["none", "gemini"]
+    names = {"none": "Rule based", "gemini": "Gemini"}
     cur = os.getenv("LLM_PROVIDER", "none")
     prov = st.sidebar.selectbox("Planner", provs, index=provs.index(cur) if cur in provs else 0, format_func=names.get)
-    keyvar = {"gemini": "GEMINI_API_KEY", "groq": "GROQ_API_KEY", "openai": "OPENAI_API_KEY", "anthropic": "ANTHROPIC_API_KEY"}.get(prov)
+    model = llm.DEFAULT_MODELS.get(prov)
+    if model:
+        os.environ["LLM_MODEL"] = model
+        st.sidebar.caption(f"Model: {model}")
+    else:
+        st.sidebar.caption("Model: Not applicable (runs offline)")
+    keyvar = "GEMINI_API_KEY" if prov == "gemini" else None
     if keyvar and not os.getenv(keyvar):
         k = st.sidebar.text_input(f"{keyvar}", type="password", help="Kept only for this session")
         if k:
             os.environ[keyvar] = k
-    model = st.sidebar.text_input("Model", value=os.getenv("LLM_MODEL") or llm.DEFAULT_MODELS.get(prov, ""), disabled=prov == "none")
-    if model:
-        os.environ["LLM_MODEL"] = model
     if prov != "none" and not llm.is_available(prov):
         st.sidebar.warning("No API key yet — using the offline planner.")
     st.sidebar.caption("The LLM only plans the analysis and words the explanation. Every number comes from SQL on your data, and is checked before you see it.")
@@ -238,7 +253,9 @@ def upload_flow() -> Dataset | None:
     if not f:
         st.info("Upload a CSV or Excel file in the sidebar. Messy files are fine: ₹ and lakh numbers, DD-MM-YYYY dates, blank rows.")
         return None
-    key = f"upl_{f.name}_{f.size}_{cur}"
+    fingerprint = hashlib.sha256(f.getvalue()).hexdigest()[:12]
+    key = f"upl_{fingerprint}_{cur}"
+    st.session_state["_current_dataset_id"] = key
     if key not in st.session_state:
         if f.name.endswith(".csv"):
             raw = None
@@ -343,6 +360,11 @@ def page_dashboard(ds: Dataset):
 
 def page_chat(ds: Dataset, provider: str):
     cfg = ds.config
+    if st.button("＋ New chat", key="new_chat"):
+        st.session_state.history = []
+        st.session_state.plans = []
+        st.session_state.pop("pending", None)
+        st.rerun()
     hist = st.session_state.setdefault("history", [])
     if not hist:
         st.markdown(f"#### Ask anything about **{cfg.title}**")

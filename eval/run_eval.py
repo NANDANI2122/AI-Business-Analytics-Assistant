@@ -10,7 +10,6 @@ Results go to eval/results/<dataset>_<provider>_<timestamp>.csv plus a summary.
 Usage:
     python eval/run_eval.py                         # offline planner
     python eval/run_eval.py --provider gemini --runs 3
-    python eval/run_eval.py --provider ollama --model qwen2.5-coder:7b
 """
 import argparse
 import json

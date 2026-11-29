@@ -42,9 +42,6 @@ It works **offline with no API key** (rule-based planner). To use an LLM, pick i
 |---|---|---|
 | Offline (default) | nothing | deterministic, 100% repeatable, English + basic Hinglish |
 | Gemini | `GEMINI_API_KEY` (free tier) | good default for development |
-| Groq | `GROQ_API_KEY` (free tier) | Llama 3.3 70B, very fast |
-| OpenAI / Anthropic | API key | for the baseline comparison |
-| Ollama | Ollama running locally, `ollama pull qwen2.5-coder:7b` | "low cost, data stays local" angle |
 
 ## 3. What the prototype does
 
@@ -95,7 +92,6 @@ Upload → Clean & profile → Dataset config → Question → Plan
 python eval/build_answer_keys.py          # expected answers, computed independently with plain pandas on the raw CSV
 python eval/run_eval.py --runs 3          # offline planner
 python eval/run_eval.py --provider gemini --runs 3
-python eval/run_eval.py --provider ollama --model qwen2.5-coder:7b --runs 3
 pytest -q                                 # 28 unit/integration tests
 ```
 

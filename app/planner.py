@@ -466,8 +466,13 @@ class LLMPlanner:
     def plan(self, question: str, history: list[Plan] | None = None) -> Plan:
         cfg = self.ds.config
         tr = self.ds.time_range()
+        date_context = (
+            f"Data covers {tr[0]:%Y-%m-%d} to {tr[1]:%Y-%m-%d}."
+            if tr and pd.notna(tr[0]) and pd.notna(tr[1])
+            else "No usable date range is available for this dataset. Do not assume dates or relative periods."
+        )
         vals = {k: v[:25] for k, v in self.rules.values.items()}
-        prompt = (f"{cfg.schema_text()}\nData covers {tr[0]:%Y-%m-%d} to {tr[1]:%Y-%m-%d}.\n"
+        prompt = (f"{cfg.schema_text()}\n{date_context}\n"
                   f"Known values for filters: {vals}\n"
                   f"Drivers: {list(cfg.drivers)}; what-if available: {list(cfg.what_if)}\n")
         if history:
@@ -488,7 +493,7 @@ class LLMPlanner:
                 if isinstance(e, llm.LLMError):
                     break
         p = self.rules.plan(question, history)
-        p.assumptions.append(f"LLM planner failed ({(err or '')[:80]}); used the rule-based planner")
+        p.assumptions.append(f"LLM planner failed ({(err or '')[:220]}); used the rule-based planner")
         return p
 
     def _validate(self, p: Plan):
