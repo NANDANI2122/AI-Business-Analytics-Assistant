@@ -1,9 +1,9 @@
 """One small wrapper for every LLM: generate(prompt, ...) -> str.
 
 Switch models with environment variables (or the sidebar in the app):
-    LLM_PROVIDER = none | gemini | openai | groq | anthropic | ollama
+    LLM_PROVIDER = none | gemini | ollama
     LLM_MODEL    = model name (defaults below)
-    GEMINI_API_KEY / OPENAI_API_KEY / GROQ_API_KEY / ANTHROPIC_API_KEY
+    GEMINI_API_KEY / OPENAI_API_KEY 
     OLLAMA_URL   = http://localhost:11434  (local, free, data never leaves the machine)
 
 With LLM_PROVIDER=none the assistant runs fully offline using the rule-based
@@ -19,9 +19,6 @@ import requests
 
 DEFAULT_MODELS = {
     "gemini": "gemini-2.0-flash",
-    "openai": "gpt-4o-mini",
-    "groq": "llama-3.3-70b-versatile",
-    "anthropic": "claude-haiku-4-5",
     "ollama": "qwen2.5-coder:7b",
 }
 
@@ -40,8 +37,8 @@ def is_available(provider: str | None = None) -> bool:
         return False
     if p == "ollama":
         return True
-    key = {"gemini": "GEMINI_API_KEY", "openai": "OPENAI_API_KEY",
-           "groq": "GROQ_API_KEY", "anthropic": "ANTHROPIC_API_KEY"}.get(p)
+    key = {"gemini": "GEMINI_API_KEY", 
+           "groq": "GROQ_API_KEY"}.get(p)
     return bool(key and os.getenv(key))
 
 
@@ -61,27 +58,6 @@ def generate(prompt: str, system: str = "", provider: str | None = None, model: 
             r = requests.post(url, params={"key": os.environ["GEMINI_API_KEY"]}, json=body, timeout=timeout)
             r.raise_for_status()
             return r.json()["candidates"][0]["content"]["parts"][0]["text"]
-        if p in ("openai", "groq"):
-            base = "https://api.openai.com/v1" if p == "openai" else "https://api.groq.com/openai/v1"
-            key = os.environ["OPENAI_API_KEY" if p == "openai" else "GROQ_API_KEY"]
-            msgs = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
-            body = {"model": m, "messages": msgs, "temperature": temperature}
-            if json_mode:
-                body["response_format"] = {"type": "json_object"}
-            r = requests.post(f"{base}/chat/completions", headers={"Authorization": f"Bearer {key}"},
-                              json=body, timeout=timeout)
-            r.raise_for_status()
-            return r.json()["choices"][0]["message"]["content"]
-        if p == "anthropic":
-            body = {"model": m, "max_tokens": 1500, "temperature": temperature,
-                    "messages": [{"role": "user", "content": prompt}]}
-            if system:
-                body["system"] = system
-            r = requests.post("https://api.anthropic.com/v1/messages", json=body, timeout=timeout,
-                              headers={"x-api-key": os.environ["ANTHROPIC_API_KEY"],
-                                       "anthropic-version": "2023-06-01"})
-            r.raise_for_status()
-            return "".join(b.get("text", "") for b in r.json()["content"])
         if p == "ollama":
             url = os.getenv("OLLAMA_URL", "http://localhost:11434") + "/api/chat"
             msgs = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]

@@ -3,8 +3,18 @@ data/working/
 data/messy/
 data/logs/
 eval/results/*.csv
-__pycache__/
 .pytest_cache/
-.venv/
+
+# Environment variables
 .env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
 *.pyc
+venv/
+.venv/
+
+# IDE
+.vscode/
